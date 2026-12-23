@@ -1,0 +1,22 @@
+# Progress widget
+
+A small Windows desktop widget that shows one app's progress as coloured bars. It needs nothing installed.
+
+## Use it
+
+- Double-click `Start-Widget.vbs` to open it.
+- Drag it anywhere. It reopens where you left it.
+- Click the gear to choose bar colours or turn on "Start with Windows".
+- The dot is green when the data can be read. When it is red, hover over it to see why.
+
+The bars come from `dummy-data/progress.json`. Edit and save that file, and the widget updates.
+
+## Add another app
+
+1. Add a data file with the same layout as `dummy-data/progress.json`. Give every group and bar an `id` that stays the same, because colours are saved against it.
+2. Copy `apps/demo.json` to `apps/my-app.json`, then set its `name` and `source` (the data file).
+3. Run `wscript Start-Widget.vbs my-app` from this folder.
+
+## Not built yet
+
+Connecting to real online apps. Each app will need an address that returns this same data, and a way to tell the widget when it changes.

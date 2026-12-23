@@ -1,0 +1,22 @@
+{
+  "app": "Demo App",
+  "groups": [
+    {
+      "id": "learning",
+      "label": "Learning",
+      "bars": [
+        { "id": "maths", "label": "Maths", "value": 30, "max": 100 },
+        { "id": "spanish", "label": "Spanish", "value": 12, "max": 40 },
+        { "id": "piano", "label": "Piano", "value": 5, "max": 20 }
+      ]
+    },
+    {
+      "id": "fitness",
+      "label": "Fitness",
+      "bars": [
+        { "id": "steps", "label": "Steps", "value": 4200, "max": 10000 },
+        { "id": "workouts", "label": "Workouts", "value": 1, "max": 4 }
+      ]
+    }
+  ]
+}
