@@ -4,3 +4,6 @@
 
 # Your own progress data
 /data/
+
+# Private notes
+/ROADMAP.md
