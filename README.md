@@ -14,8 +14,8 @@ The bars come from `dummy-data/progress.json`. Edit and save that file, and the 
 
 ## Add another app
 
-1. Add a data file with the same layout as `dummy-data/progress.json`. Give every group and bar an `id` that stays the same, because colours are saved against it.
-2. Copy `apps/demo.json` to `apps/my-app.json`, then set its `name` and `source` (the data file).
+1. Create a `data` folder and add a data file there with the same layout as `dummy-data/progress.json`. Git ignores this folder, so your real data stays private. Give every group and bar an `id` that stays the same, because colours are saved against it.
+2. Copy `apps/demo.json` to `apps/my-app.json`, then set its `name` and `source` (such as `data/my-app.json`). Git ignores this file too.
 3. Run `wscript Start-Widget.vbs my-app` from this folder.
 
 ## Not built yet

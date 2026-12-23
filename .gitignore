@@ -1,0 +1,6 @@
+# Your own app configs stay private; only the demo is shared.
+/apps/*
+!/apps/demo.json
+
+# Your own progress data
+/data/
