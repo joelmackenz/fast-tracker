@@ -82,8 +82,16 @@ function Show-Progress($Data) {
 
     $groupsPanel.Children.Clear()
     foreach ($element in $elements) { [void]$groupsPanel.Children.Add($element) }
-    if ($Data.app) { $appTitle.Text = $Data.app }
     $script:lastData = $Data
+    Update-AppName
+}
+
+# Your own name for the app wins, then the name in its data, then the one in its config file.
+function Update-AppName {
+    $name = @($settings.appName, $script:lastData.app, $config.name) |
+        Where-Object { "$_".Trim() } | Select-Object -First 1
+    $appTitle.Text = $name
+    $launchText.Text = "Go to $name"
 }
 
 function New-ColourRow([string]$Label, [string]$Key) {
@@ -141,6 +149,40 @@ function Open-Settings {
     $settingsPopup.IsOpen = $true
 }
 
+# Returns a full web address, or nothing if the text isn't one.
+# Only web links are allowed, so the button can never run a program.
+function Get-LaunchUrl([string]$Text) {
+    $Text = $Text.Trim()
+    if (-not $Text) { return }
+    if ($Text -notmatch '^[a-z][a-z0-9+.-]*://') {
+        $scheme = if ($Text -match '^(localhost|127\.0\.0\.1)([:/]|$)') { 'http' } else { 'https' }
+        $Text = "${scheme}://$Text"
+    }
+    $uri = $null
+    if ([Uri]::TryCreate($Text, [UriKind]::Absolute, [ref]$uri) -and $uri.Scheme -in 'http', 'https') {
+        $uri.AbsoluteUri
+    }
+}
+
+function Open-App {
+    if (-not $settings.launchUrl.Trim()) {
+        Open-Settings
+        [void]$urlBox.Focus()
+        return
+    }
+    $url = Get-LaunchUrl $settings.launchUrl
+    if (-not $url) {
+        Show-Problem "This app link isn't a web address:`n`n$($settings.launchUrl)"
+        return
+    }
+    try {
+        Start-Process $url
+    }
+    catch {
+        Show-Problem "The app could not be opened.`n`n$($_.Exception.Message)"
+    }
+}
+
 # Uses the saved position, or the bottom right corner if that is off-screen.
 function Set-StartPosition {
     $screen = [Windows.SystemParameters]
@@ -189,11 +231,26 @@ try {
     $colourRows = $window.FindName('ColourRows')
     $startupBox = $window.FindName('StartupBox')
     $settingsPopup = $window.FindName('SettingsPopup')
-    $appTitle.Text = $config.name
+    $launchText = $window.FindName('LaunchText')
+    $nameBox = $window.FindName('NameBox')
+    $nameBox.Text = $settings.appName
+    $urlBox = $window.FindName('UrlBox')
+    $urlBox.Text = $settings.launchUrl
+    Update-AppName
 
     $window.FindName('CloseButton').Add_Click({ $window.Close() })
     $window.FindName('GearButton').Add_Click({
         if ($settingsPopup.IsOpen) { $settingsPopup.IsOpen = $false } else { Open-Settings }
+    })
+    $window.FindName('LaunchButton').Add_Click({ Open-App })
+    $nameBox.Add_TextChanged({
+        $settings.appName = $nameBox.Text
+        Save-Settings
+        Update-AppName
+    })
+    $urlBox.Add_TextChanged({
+        $settings.launchUrl = $urlBox.Text
+        Save-Settings
     })
     $startupBox.Add_Click({
         try {

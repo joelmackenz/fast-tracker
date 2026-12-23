@@ -6,7 +6,8 @@ A small Windows desktop widget that shows one app's progress as coloured bars. I
 
 - Double-click `Start-Widget.vbs` to open it.
 - Drag it anywhere. It reopens where you left it.
-- Click the gear to choose bar colours or turn on "Start with Windows".
+- Click the gear to choose bar colours, set the app name and link, or turn on "Start with Windows".
+- The "Go to" button opens the app link in your browser. If no link is set, it opens the settings.
 - The dot is green when the data can be read. When it is red, hover over it to see why.
 
 The bars come from `dummy-data/progress.json`. Edit and save that file, and the widget updates.

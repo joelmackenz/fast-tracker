@@ -34,6 +34,22 @@
                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
         </DockPanel>
         <StackPanel x:Name="Groups"/>
+        <Button x:Name="LaunchButton" Margin="0,16,0,0" Cursor="Hand"
+                Foreground="#E8E8EC" FontSize="12">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Face" Background="#33333D" CornerRadius="6" Padding="0,6">
+                <ContentPresenter HorizontalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Face" Property="Background" Value="#444450"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Button.Template>
+          <TextBlock x:Name="LaunchText" TextTrimming="CharacterEllipsis"/>
+        </Button>
       </StackPanel>
     </Border>
     <Popup x:Name="SettingsPopup" PlacementTarget="{Binding ElementName=GearButton}"
@@ -43,6 +59,11 @@
         <StackPanel>
           <TextBlock Text="Settings" FontSize="14" FontWeight="SemiBold" Foreground="#E8E8EC"/>
           <StackPanel x:Name="ColourRows"/>
+          <TextBlock Text="App name (blank uses the app's own)" FontSize="12" Foreground="#E8E8EC"
+                     Margin="0,14,0,4"/>
+          <TextBox x:Name="NameBox" FontSize="12" Padding="4,3"/>
+          <TextBlock Text="App link (URL)" FontSize="12" Foreground="#E8E8EC" Margin="0,14,0,4"/>
+          <TextBox x:Name="UrlBox" FontSize="12" Padding="4,3"/>
           <CheckBox x:Name="StartupBox" Content="Start with Windows" Foreground="#E8E8EC"
                     Margin="0,14,0,0"/>
         </StackPanel>

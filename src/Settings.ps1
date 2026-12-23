@@ -1,4 +1,4 @@
-# Saved choices (bar colours, window position) and the "Start with Windows" shortcut.
+# Saved choices (bar colours, window position, app name and link) and the "Start with Windows" shortcut.
 # Start-Widget.ps1 loads this file, and provides $App and $Root.
 
 $Colours = @(
@@ -16,10 +16,12 @@ $settingsPath = Join-Path $env:LOCALAPPDATA "ProgressWidget\$App.json"
 $shortcutPath = Join-Path ([Environment]::GetFolderPath('Startup')) "Progress widget - $App.lnk"
 
 function Read-Settings {
-    $result = @{ left = $null; top = $null; colours = @{} }
+    $result = @{ left = $null; top = $null; colours = @{}; appName = ''; launchUrl = '' }
     if (-not (Test-Path -LiteralPath $settingsPath)) { return $result }
     try {
         $saved = [IO.File]::ReadAllText($settingsPath) | ConvertFrom-Json
+        $result.appName = [string]$saved.appName
+        $result.launchUrl = [string]$saved.launchUrl
         if ($null -ne $saved.left -and $null -ne $saved.top) {
             $left = [double]$saved.left
             $top = [double]$saved.top
