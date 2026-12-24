@@ -3,7 +3,7 @@
 A small card that shows one app's progress as coloured bars.
 
 - `powershell/` is the Windows desktop widget. It needs nothing installed.
-- `web/` is the same card for a web page, written in TypeScript.
+- `web/` is the same card for a web page, written in TypeScript. A page shows it with `<fast-tracker-card>`.
 - `sample-data/` holds the example progress data, used by both.
 
 ## Use the Windows widget

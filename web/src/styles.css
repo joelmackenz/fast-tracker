@@ -7,17 +7,20 @@
   display: none !important;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #101014;
+:host {
+  /* Drops everything the page would pass down, such as its font. */
+  all: initial;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
   color: #e8e8ec;
   font: 12px/1.35 'Segoe UI', system-ui, sans-serif;
   color-scheme: dark;
 }
 
-h1,
-h2 {
+h2,
+h3 {
   margin: 0;
   font-size: 14px;
   font-weight: 600;
@@ -82,11 +85,11 @@ header {
   background: #3dd68c;
 }
 
-h1 {
+.title {
   flex: 1;
 }
 
-h1,
+.title,
 .group,
 .launch,
 .bar-text span:first-child,

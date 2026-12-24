@@ -35,14 +35,27 @@ function makeBar(bar: Bar, colour: string) {
   )
 }
 
-/** Adds the FastTracker card to the page. fallbackName is used when neither the visitor nor the data names the app. */
-export function openCard(data: Progress, fallbackName: string) {
+/** The visible part of the page, without its scroll bars. */
+const screenWidth = () => document.documentElement.clientWidth
+const screenHeight = () => document.documentElement.clientHeight
+
+/**
+ * Adds the card to root, until removed is aborted. fallbackName is used when neither the visitor
+ * nor the data names the app.
+ */
+export function openCard(
+  root: ShadowRoot,
+  data: Progress,
+  fallbackName: string,
+  removed: AbortSignal,
+  onClose: () => void,
+) {
   const settings = readSettings()
   // Set once the data has been shown, so the settings only list bars that work.
   let shown: Progress | undefined
 
   const dot = make('span', { className: 'dot', role: 'img' })
-  const title = make('h1')
+  const title = make('h2', { className: 'title' })
   const gear = make('button', { type: 'button', className: 'icon', title: 'Settings', ariaLabel: 'Settings', ariaExpanded: 'false' }, '⚙')
   const close = make('button', { type: 'button', className: 'icon', title: 'Close', ariaLabel: 'Close' }, '✕')
   const groups = make('div')
@@ -87,7 +100,7 @@ export function openCard(data: Progress, fallbackName: string) {
       if (!Array.isArray(data?.groups)) throw new Error('The data has no groups')
       // Built first, so bad data leaves the old bars on screen.
       const elements = data.groups.flatMap((group) => [
-        make('h2', { className: 'group' }, group.label),
+        make('h3', { className: 'group' }, group.label),
         ...group.bars.map((bar) => makeBar(bar, getBarColour(settings.colours, colourKey(group, bar)))),
       ])
       groups.replaceChildren(...elements)
@@ -101,14 +114,14 @@ export function openCard(data: Progress, fallbackName: string) {
   }
 
   function moveTo(left: number, top: number) {
-    card.style.left = `${clamp(left, innerWidth - card.offsetWidth)}px`
-    card.style.top = `${clamp(top, innerHeight - card.offsetHeight)}px`
+    card.style.left = `${clamp(left, screenWidth() - card.offsetWidth)}px`
+    card.style.top = `${clamp(top, screenHeight() - card.offsetHeight)}px`
   }
 
   /** Uses the saved position, or the bottom right corner if that is off-screen. */
   function place() {
-    const right = innerWidth - card.offsetWidth
-    const bottom = innerHeight - card.offsetHeight
+    const right = screenWidth() - card.offsetWidth
+    const bottom = screenHeight() - card.offsetHeight
     const saved = settings.position
     if (saved && saved.left >= 0 && saved.top >= 0 && saved.left <= right && saved.top <= bottom) {
       moveTo(saved.left, saved.top)
@@ -118,7 +131,8 @@ export function openCard(data: Progress, fallbackName: string) {
   }
 
   function savePosition() {
-    settings.position = { left: card.offsetLeft, top: card.offsetTop }
+    const { left, top } = card.getBoundingClientRect()
+    settings.position = { left, top }
     saveSettings(settings)
   }
 
@@ -153,8 +167,8 @@ export function openCard(data: Progress, fallbackName: string) {
     gear.ariaExpanded = 'true'
     // Below the gear, moved in as far as needed to fit on the screen.
     const under = gear.getBoundingClientRect()
-    panel.style.left = `${clamp(under.left, innerWidth - panel.offsetWidth)}px`
-    panel.style.top = `${clamp(under.bottom, innerHeight - panel.offsetHeight)}px`
+    panel.style.left = `${clamp(under.left, screenWidth() - panel.offsetWidth)}px`
+    panel.style.top = `${clamp(under.bottom, screenHeight() - panel.offsetHeight)}px`
     panel.focus()
   }
 
@@ -193,6 +207,7 @@ export function openCard(data: Progress, fallbackName: string) {
     card.hidden = true
     reopen.hidden = false
     reopen.focus()
+    onClose()
   })
 
   reopen.addEventListener('click', () => {
@@ -205,8 +220,9 @@ export function openCard(data: Progress, fallbackName: string) {
   card.addEventListener('pointerdown', (event) => {
     if (event.button !== 0 || (event.target as Element).closest('button')) return
     closeSettings()
-    const grabX = event.clientX - card.offsetLeft
-    const grabY = event.clientY - card.offsetTop
+    const start = card.getBoundingClientRect()
+    const grabX = event.clientX - start.left
+    const grabY = event.clientY - start.top
     let moved = false
     const drag = new AbortController()
     const { signal } = drag
@@ -233,16 +249,18 @@ export function openCard(data: Progress, fallbackName: string) {
     if (!move) return
     event.preventDefault()
     closeSettings()
-    moveTo(card.offsetLeft + move[0], card.offsetTop + move[1])
+    const { left, top } = card.getBoundingClientRect()
+    moveTo(left + move[0], top + move[1])
     savePosition()
   })
 
-  addEventListener('resize', () => {
+  const onResize = () => {
     closeSettings()
     if (!card.hidden) place()
-  })
+  }
+  addEventListener('resize', onResize, { signal: removed })
 
   showProgress()
-  document.body.append(card, panel, reopen)
+  root.append(card, panel, reopen)
   place()
 }
