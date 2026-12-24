@@ -1,9 +1,13 @@
 # Your own app configs stay private; only the demo is shared.
-/apps/*
-!/apps/demo.json
+/powershell/apps/*
+!/powershell/apps/demo.json
 
 # Your own progress data
-/data/
+/powershell/data/
 
 # Private notes
 /ROADMAP.md
+
+# Installed tools and built files
+node_modules
+dist

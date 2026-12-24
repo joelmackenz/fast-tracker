@@ -1,22 +1,27 @@
-# Progress widget
+# FastTracker
 
-A small Windows desktop widget that shows one app's progress as coloured bars. It needs nothing installed.
+A small card that shows one app's progress as coloured bars.
 
-## Use it
+- `powershell/` is the Windows desktop widget. It needs nothing installed.
+- `sample-data/` holds the example progress data.
 
-- Double-click `Start-Widget.vbs` to open it.
+## Use the Windows widget
+
+- Double-click `powershell/Start-Widget.vbs` to open it.
 - Drag it anywhere. It reopens where you left it.
 - Click the gear to choose bar colours, set the app name and link, or turn on "Start with Windows".
 - The "Go to" button opens the app link in your browser. If no link is set, it opens the settings.
 - The dot is green when the data can be read. When it is red, hover over it to see why.
 
-The bars come from `dummy-data/progress.json`. Edit and save that file, and the widget updates.
+The bars come from `sample-data/progress.json`. Edit and save that file, and the widget updates.
 
-## Add another app
+## Add another app to the Windows widget
 
-1. Create a `data` folder and add a data file there with the same layout as `dummy-data/progress.json`. Git ignores this folder, so your real data stays private. Give every group and bar an `id` that stays the same, because colours are saved against it.
+Do this inside the `powershell` folder.
+
+1. Create a `data` folder and add a data file there with the same layout as `sample-data/progress.json`. Git ignores this folder, so your real data stays private. Give every group and bar an `id` that stays the same, because colours are saved against it.
 2. Copy `apps/demo.json` to `apps/my-app.json`, then set its `name` and `source` (such as `data/my-app.json`). Git ignores this file too.
-3. Run `wscript Start-Widget.vbs my-app` from this folder.
+3. Run `wscript Start-Widget.vbs my-app`.
 
 ## Not built yet
 
